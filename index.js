@@ -1,4 +1,3 @@
-
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -29,7 +28,7 @@ const urlSchema = new mongoose.Schema({
 
 const Url = mongoose.model("Url", urlSchema);
 
-// 🔥 Create Short URL + QR Code
+// 🔥 Create Short URL
 app.post("/api/short", async (req, res) => {
   try {
     const { originalUrl } = req.body || {};
@@ -41,7 +40,10 @@ app.post("/api/short", async (req, res) => {
     const url = new Url({ originalUrl, shortUrl });
     await url.save();
 
-    const myUrl = `https://backend-short-url.onrender.com/${shortUrl}`;
+    const baseUrl =
+      process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+
+    const myUrl = `${baseUrl}/${shortUrl}`;
 
     const qrCodeImg = await QRCode.toDataURL(myUrl);
 
@@ -56,7 +58,7 @@ app.post("/api/short", async (req, res) => {
   }
 });
 
-// 🔥 Redirect Route
+// 🔥 Redirect
 app.get("/:shortUrl", async (req, res) => {
   try {
     const { shortUrl } = req.params;
@@ -74,6 +76,8 @@ app.get("/:shortUrl", async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log("Server running on port 3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
